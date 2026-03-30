@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1 class="dashboard-title">OpenClaw Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="connection-status">
+                    <span class="status-indicator" id="statusIndicator">🔴</span>
+                    <span class="status-text" id="statusText">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="dashboard-main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item active">Dashboard</a>
+                    <a href="agents.html" class="nav-item">Agents</a>
+                    <a href="tasks.html" class="nav-item">Tasks</a>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <div class="cards-grid">
+                    <!-- Gateway Health Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Gateway Health</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-badge" id="gatewayHealth">
+                                <span class="status-dot">●</span>
+                                <span>Checking...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Port:</span>
+                                <span class="value" id="gatewayPort">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">WebSocket:</span>
+                                <span class="value" id="gatewayWS">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agent Summary Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Agent Summary</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-row">
+                                <span class="label">Total Agents:</span>
+                                <span class="value" id="totalAgents">0</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Active:</span>
+                                <span class="value" id="activeAgents">0</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Last Updated:</span>
+                                <span class="value" id="agentLastUpdate">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Session Count Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Session Count</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-row">
+                                <span class="label">Active Sessions:</span>
+                                <span class="value" id="activeSessions">0</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Total Today:</span>
+                                <span class="value" id="totalSessions">0</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Last Updated:</span>
+                                <span class="value" id="sessionLastUpdate">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Debug Console -->
+                <div class="card debug-console">
+                    <div class="card-header">
+                        <h2 class="card-title">Debug Log</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="debugLog" class="debug-log"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/gateway-client.js"></script>
+    <script src="js/debug-utils.js"></script>
+    <script src="js/dashboard-controller.js"></script>
+    <script>
+        // Initialize dashboard controller on page load
+        window.addEventListener('load', async () => {
+            const controller = new DashboardController();
+            await controller.initialize();
+        });
+    </script>
+</body>
+</html>

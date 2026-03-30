@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents - OpenClaw Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1 class="dashboard-title">OpenClaw Dashboard - Agents</h1>
+            </div>
+            <div class="header-right">
+                <div class="connection-status">
+                    <span class="status-indicator" id="statusIndicator">🔴</span>
+                    <span class="status-text" id="statusText">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="dashboard-main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <a href="dashboard.html" class="nav-item">Dashboard</a>
+                    <a href="agents.html" class="nav-item active">Agents</a>
+                    <a href="tasks.html" class="nav-item">Tasks</a>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Agents</h2>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            <span id="agentCount">Loading...</span> agents
+                            <span id="liveIndicator" style="display: none; margin-left: 1rem; color: var(--success-color);">🔴 Live</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table id="agentsTable" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <th style="text-align: left; padding: 0.75rem; color: var(--text-secondary); font-weight: 600;">Agent ID</th>
+                                        <th style="text-align: center; padding: 0.75rem; color: var(--text-secondary); font-weight: 600;">Status</th>
+                                        <th style="text-align: left; padding: 0.75rem; color: var(--text-secondary); font-weight: 600;">Model</th>
+                                        <th style="text-align: left; padding: 0.75rem; color: var(--text-secondary); font-weight: 600;">Session</th>
+                                        <th style="text-align: right; padding: 0.75rem; color: var(--text-secondary); font-weight: 600;">Last Activity</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agentsList">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Loading agents...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/gateway-client.js"></script>
+    <script src="js/debug-utils.js"></script>
+    <script src="js/agents-controller.js"></script>
+    <script>
+        window.addEventListener('load', async () => {
+            const controller = new AgentsController();
+            await controller.initialize();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway Connection Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background-color: #1a1a2e;
+            color: #eee;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background-color: #16213e;
+            border: 1px solid #2a2a4e;
+            border-radius: 8px;
+            padding: 2rem;
+        }
+        
+        h1 {
+            color: #0f3460;
+            margin-bottom: 1rem;
+        }
+        
+        .test-section {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background-color: rgba(15, 52, 96, 0.2);
+            border-left: 3px solid #0f3460;
+        }
+        
+        .log {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid #2a2a4e;
+            padding: 1rem;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .log-entry {
+            padding: 0.25rem 0;
+        }
+        
+        .success { color: #2ecc71; }
+        .error { color: #e74c3c; }
+        .info { color: #3498db; }
+        .warning { color: #f39c12; }
+        
+        button {
+            background-color: #0f3460;
+            color: #eee;
+            border: 1px solid #2a2a4e;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        button:hover {
+            background-color: #e94560;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 OpenClaw Gateway Connection Test</h1>
+        
+        <div class="test-section">
+            <h2>Test Status</h2>
+            <div id="status">
+                <span class="info">Ready to test...</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Tests</h2>
+            <button onclick="runBasicTest()">Test WebSocket Connection</button>
+            <button onclick="testHealthEndpoint()">Test Health Endpoint</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+
+        <div class="test-section">
+            <h2>Console Output</h2>
+            <div id="log" class="log">
+                <div class="log-entry"><span class="info">[INFO]</span> Test console ready</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/gateway-client.js"></script>
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const typeLabel = type.toUpperCase().padEnd(7);
+            
+            entry.innerHTML = `<span class="${type}">[${typeLabel}]</span> ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = 
+                '<div class="log-entry"><span class="info">[INFO]</span> Log cleared</div>';
+        }
+
+        function updateStatus(text, type = 'info') {
+            const status = document.getElementById('status');
+            status.innerHTML = `<span class="${type}">${text}</span>`;
+        }
+
+        async function runBasicTest() {
+            log('Starting WebSocket connection test...', 'info');
+            updateStatus('🔄 Testing...', 'info');
+
+            const client = new GatewayClient({
+                debug: false // Disable internal logging to reduce noise
+            });
+
+            try {
+                log('Connecting to ws://127.0.0.1:18789', 'info');
+                await client.connect();
+                
+                log('✓ Connection successful!', 'success');
+                log(`Connection status: ${JSON.stringify(client.getStatus())}`, 'success');
+                updateStatus('✓ WebSocket Connected', 'success');
+                
+                // Keep connection open for a moment
+                setTimeout(() => client.disconnect(), 1000);
+                
+            } catch (error) {
+                log(`✗ Connection failed: ${error.message}`, 'error');
+                updateStatus('✗ Connection Failed', 'error');
+                log('Make sure: 1) Gateway is running: openclaw gateway status', 'warning');
+                log('           2) Port 18789 is accessible', 'warning');
+                log('           3) No firewall is blocking the connection', 'warning');
+            }
+        }
+
+        async function testHealthEndpoint() {
+            log('Starting health endpoint test...', 'info');
+            updateStatus('🔄 Testing...', 'info');
+
+            const client = new GatewayClient({
+                debug: false
+            });
+
+            try {
+                log('Connecting to Gateway...', 'info');
+                await client.connect();
+                log('✓ Connected', 'success');
+
+                log('Calling health method...', 'info');
+                const result = await client.call('health', {});
+                
+                log(`✓ Health check successful!`, 'success');
+                log(`Response: ${JSON.stringify(result)}`, 'success');
+                updateStatus('✓ Gateway is Healthy', 'success');
+                
+                client.disconnect();
+                
+            } catch (error) {
+                log(`✗ Test failed: ${error.message}`, 'error');
+                updateStatus('✗ Test Failed', 'error');
+            }
+        }
+
+        // Auto-run basic test on load
+        window.addEventListener('load', () => {
+            log('Page loaded, GatewayClient is ready', 'info');
+            log('Click "Test WebSocket Connection" to begin', 'info');
+        });
+    </script>
+</body>
+</html>
